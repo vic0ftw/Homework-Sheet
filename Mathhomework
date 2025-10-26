@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Multiplication Practice — 1 to 4 × 1 to 9 (10 Days)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --cols: 5;   /* 5 columns x 10 rows = 50 problems */
+    --gap: 16px;
+    --font: "Courier New", Courier, monospace;
+  }
+  body { margin: 0; padding: 16px; font-family: var(--font); background: #fff; }
+  .sheet {
+    page-break-after: always;
+    padding: 16px 18px 22px 18px;
+  }
+  .title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+    margin: 0 0 10px 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    gap: var(--gap);
+  }
+  .prob {
+    min-height: 95px;
+    padding: 6px 8px;
+  }
+  .row {
+    line-height: 1.2;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .bot {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .bot .op {
+    margin-right: 4px;
+  }
+  .bot .num {
+    text-align: right;
+    width: 3ch;
+  }
+  .line {
+    border-bottom: 2px solid #000;
+    margin-top: 6px;
+    width: 100%;
+  }
+  .answer {
+    height: 20px;
+  }
+  @media print {
+    .sheet { padding: 5mm; }
+    .title { font-size: 12pt; margin-bottom: 2mm; }
+    .prob { min-height: 16mm; }
+    .line { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+function LCG(seed){
+  let s = seed >>> 0;
+  return () => (s = (s * 1664525 + 1013902223) >>> 0) / 4294967296;
+}
+function rndChoice(rng, arr){
+  return arr[Math.floor(rng() * arr.length)];
+}
+
+function makeProblem(rng){
+  const factorsA = [1, 2, 3, 4]; // 1–4
+  const factorsB = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // 1–9
+  let a = rndChoice(rng, factorsA);
+  let b = rndChoice(rng, factorsB);
+
+  // bigger number on top for consistent formatting
+  if (b > a) {
+    return { top: b, bottom: a };
+  } else {
+    return { top: a, bottom: b };
+  }
+}
+
+function renderProblem(p){
+  const el = document.createElement('div');
+  el.className = 'prob';
+  el.innerHTML = `
+    <div class="row top"><span class="num">${p.top}</span></div>
+    <div class="row bot"><span class="op">×</span><span class="num">${p.bottom}</span></div>
+    <div class="line"></div>
+    <div class="answer"></div>
+  `;
+  return el;
+}
+
+function buildSheet(dayIndex){
+  const sheet = document.createElement('section');
+  sheet.className = 'sheet';
+  const title = document.createElement('h1');
+  title.className = 'title';
+  title.textContent = `Multiplication Practice — Day ${dayIndex}`;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+
+  const rng = LCG(8000 + dayIndex * 531);
+  for (let i = 0; i < 50; i++){
+    grid.appendChild(renderProblem(makeProblem(rng)));
+  }
+  sheet.appendChild(title);
+  sheet.appendChild(grid);
+  return sheet;
+}
+
+for (let d = 1; d <= 10; d++){
+  document.body.appendChild(buildSheet(d));
+}
+</script>
+</body>
+</html>
